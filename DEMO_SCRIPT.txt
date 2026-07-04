@@ -1,0 +1,156 @@
+KERALA HEALTH NAVIGATOR — Demo Script
+Estimated time: 3–4 minutes
+Spoken in first person, conversational tone.
+
+=============================================================================
+[0:00 — HOOK]
+=============================================================================
+
+Imagine being an elderly woman in a small village in Palakkad district. Your
+husband needs surgery. A neighbour told you there's a government scheme that
+will pay for it. But the application is online, in English, with forms and
+portals you've never used. You don't know where to start.
+
+That's the real problem this agent solves — for millions of rural households
+across Kerala.
+
+(pause)
+
+=============================================================================
+[0:20 — WHAT IT IS]
+=============================================================================
+
+The Kerala Health Navigator is a concierge agent built on Google's Agent
+Development Kit. It belongs to the Concierge Agents track, and it is
+specifically designed for elderly people, daily wage workers, and rural
+households in Kerala who need help navigating government health and welfare
+schemes — all in their own language, Malayalam.
+
+You don't need to know English. You don't need to fill out any forms.
+You just describe your problem, and the agent guides you through everything.
+
+=============================================================================
+[0:40 — SHOW THE BANNER]
+=============================================================================
+
+(show assets/cover_page_banner.png)
+
+This is the Kerala Health Navigator. It's accessible, secure, and completely
+Malayalam-first. It helps people find schemes like Karunya and Ayushman
+Bharat, locate hospitals and Primary Health Centres, and even start
+applications — all through a simple conversation.
+
+=============================================================================
+[1:00 — ARCHITECTURE]
+=============================================================================
+
+(show assets/architecture_diagram.png)
+
+Let me walk you through how this works under the hood.
+
+Every message a user sends first passes through the Security Checkpoint node
+— this scrubs sensitive data like Aadhaar numbers and phone numbers from the
+text, checks for prompt injection attempts, and blocks any requests for direct
+medical advice, since this agent is for scheme navigation, not diagnosis.
+
+(pause)
+
+If the message passes the security check, it reaches the Orchestrator Agent —
+the brain of the system. The Orchestrator classifies the user's intent and
+decides what to do next. It can delegate to two specialist sub-agents using
+AgentTool.
+
+(pause)
+
+The first sub-agent is the Scheme Navigator — it answers detailed questions
+about Karunya and Ayushman Bharat using MCP tools to fetch rules, eligibility
+thresholds, and application portals.
+
+The second is the Hospital Finder — it searches a registry of Kerala hospitals,
+PHCs, and CHCs, filtering by district and which schemes they support.
+
+(pause)
+
+And then there's the Application Processor — this node handles the scheme
+application flow. It pauses mid-conversation and asks the user to confirm
+their intent before proceeding. This is our Human-in-the-Loop step.
+
+On the right, you'll see the MCP Server panel — it provides three structured
+tools: query_schemes, search_hospitals, and calculate_eligibility. Both the
+Scheme Navigator and Hospital Finder access data through this server.
+
+=============================================================================
+[2:00 — LIVE DEMO]
+=============================================================================
+
+(switch to playground at localhost:18081)
+
+Let me show you this in action with three test cases.
+
+First, a typical scheme query — I'll type in Malayalam:
+
+"I want to know about the Karunya scheme. My annual income is 2 lakh rupees.
+Am I eligible? My Aadhaar number is 1234-5678-9012."
+
+(pause while it runs)
+
+Notice what happens: the security checkpoint automatically redacts the Aadhaar
+number from the message before it ever reaches the language model. Then, the
+Scheme Navigator uses the MCP tools to evaluate the income — since 2 lakhs is
+below the 3 lakh threshold — and tells the user in Malayalam that they are
+eligible, along with next steps.
+
+(pause)
+
+Second test — hospital search:
+
+"Which hospitals in Ernakulam support the Karunya scheme?"
+
+The orchestrator routes this to the Hospital Finder, which queries the MCP
+server and returns a list of empaneled facilities with contact numbers.
+
+(pause)
+
+Third test — application with human approval:
+
+"I want to apply for the Karunya scheme. My name is Gopalan."
+
+The agent starts the application, then pauses and asks in Malayalam:
+"Are you sure you want to submit this application? Please type yes or no."
+
+When I type yes — the application is confirmed, a submission message is shown,
+and an audit log entry is recorded in the terminal.
+
+=============================================================================
+[3:00 — SECURITY & MCP]
+=============================================================================
+
+The security system handles three types of threats: sensitive identity data
+like Aadhaar numbers, which are automatically redacted; prompt injection
+attacks, which are blocked immediately with a CRITICAL audit log; and
+out-of-scope requests for medical advice, which are redirected to a doctor.
+
+(pause)
+
+The MCP Server is the data backbone of this project. Its three tools give the
+agents reliable, structured access to scheme rules, hospital registries, and
+eligibility logic — completely separate from the agent instructions, making
+the system transparent and easy to update.
+
+=============================================================================
+[3:30 — IMPACT / CLOSE]
+=============================================================================
+
+The Kerala Health Navigator directly benefits the people who need it most:
+elderly citizens, daily wage workers, and low-income families who currently
+cannot access benefits they are legally entitled to.
+
+By speaking to them in Malayalam, guiding them step by step, and protecting
+their sensitive data — this agent makes government healthcare accessible to
+everyone, not just those who are digitally literate.
+
+Thank you.
+
+=============================================================================
+END OF DEMO SCRIPT
+=============================================================================
